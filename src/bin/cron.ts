@@ -9,23 +9,16 @@ const config = buildConfigFromEnv();
 const logger = buildDefaultLogger();
 const workflows = WorkflowRegistry.getOrInitialize().buildWorkflows({ config, logger });
 
-if (config.env === Env.DEVELOPMENT) {
-  workflows.forEach((workflow) => {
-    workflow.execute();
-  });
-}
+workflows.forEach((workflow) => {
+  workflow.execute();
+  const cron = workflow.getOrBuildCronExecution();
+  cron.start();
+});
 
-if (config.env === Env.PRODUCTION) {
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM signal received');
   workflows.forEach((workflow) => {
     const cron = workflow.getOrBuildCronExecution();
-    cron.start();
+    cron.stop();
   });
-
-  process.on('SIGTERM', () => {
-    logger.info('SIGTERM signal received');
-    workflows.forEach((workflow) => {
-      const cron = workflow.getOrBuildCronExecution();
-      cron.stop();
-    });
-  });
-}
+});

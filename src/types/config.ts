@@ -11,6 +11,7 @@ export type Config = {
       visaCredentialsEmail: string;
       visaCredentialsPassword: string;
       visaGroupId: string;
+      visaFacilities?: string[];
       visaMinAppointmentDate: string;
       visaMaxAppointmentDate: string;
       visaNotificationMessage: string;

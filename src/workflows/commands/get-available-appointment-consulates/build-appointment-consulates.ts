@@ -1,4 +1,4 @@
-import puppeteer from 'puppeteer';
+import { HTTPResponse } from 'puppeteer';
 import * as dateFns from 'date-fns';
 import WorkflowCommand from '@/workflow-command';
 import { AppointmentConsulate } from '@/types';
@@ -14,6 +14,14 @@ export default class BuildAppointmentConsulatesWorkflowCommand extends WorkflowC
   }
 
   async retryableExecute(): Promise<void> {
+    try {
+      const url = this.page.url();
+      const title = await this.page.title();
+      this.logger.debug('build-appointment-consulates: page state before selector wait', { url, title });
+      await this.page.screenshot({ path: '/tmp/visa-tracker-page.png', fullPage: true });
+    } catch (e) {
+      this.logger.debug('build-appointment-consulates: diagnostic capture failed', { error: String(e) });
+    }
     const availableConsulatesInput = await this.page.waitForSelector('#appointments_consulate_appointment_facility_id');
     await availableConsulatesInput!.select();
 
@@ -26,14 +34,20 @@ export default class BuildAppointmentConsulatesWorkflowCommand extends WorkflowC
     );
 
     const appointmentConsulates: AppointmentConsulate[] = [];
-    const { visaGroupId } = this.config.workflows.getAvailableAppointmentConsulates;
+    const { visaGroupId, visaFacilities } = this.config.workflows.getAvailableAppointmentConsulates;
+    const facilityFilter = Array.isArray(visaFacilities)
+      ? visaFacilities.map((name) => name.toLowerCase()).filter(Boolean)
+      : [];
 
     for (const cityId in availableConsulates) {
       const cityName = <string>availableConsulates[cityId];
+      if (facilityFilter.length && !facilityFilter.some((needle) => cityName.toLowerCase().includes(needle))) {
+        continue;
+      }
       const consulateLogger = this.logger.child({ cityId, cityName });
       await availableConsulatesInput!.select(cityId);
 
-      let consulateAvailableDatesResponse!: puppeteer.HTTPResponse;
+      let consulateAvailableDatesResponse!: HTTPResponse;
 
       await this.page.waitForResponse(async (response) => {
         const responseUrl = response.url();

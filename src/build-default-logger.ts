@@ -23,24 +23,25 @@ export default function buildDefaultLogger(): Logger {
   });
 }
 
-export function buildLogMessagePartsFromInfo(logInfo: TransformableInfo): String[] {
-  const { level, message, timestamp, metadata } = logInfo;
-  const executionState = <WorkflowExecutionState | undefined>metadata.executionState;
+export function buildLogMessagePartsFromInfo(logInfo: TransformableInfo): string[] {
+  const { level, message, timestamp } = logInfo;
+  const metadata = (logInfo.metadata ?? {}) as Record<string, unknown>;
+  const executionState = metadata.executionState as WorkflowExecutionState | undefined;
 
   if (executionState?.hasInitialized()) {
     const executionStateLabel = executionState.buildLoggerLabel(logInfo);
-    return [timestamp, `${level}:`, executionStateLabel, message];
+    return [String(timestamp ?? ''), `${level}:`, String(executionStateLabel ?? ''), String(message ?? '')];
   }
 
-  return [timestamp, `${level}:`, message];
+  return [String(timestamp ?? ''), `${level}:`, String(message ?? '')];
 }
 
-export function buildVerboseLogMessagePartsFromInfo(logInfo: TransformableInfo): String[] {
-  const { metadata } = logInfo;
-  const config = <Config>metadata.config;
+export function buildVerboseLogMessagePartsFromInfo(logInfo: TransformableInfo): string[] {
+  const metadata = (logInfo.metadata ?? {}) as Record<string, unknown>;
+  const config = metadata.config as Config | undefined;
 
-  if (config.isVerbose) {
-    return [safeStringify(metadata)];
+  if (config?.isVerbose) {
+    return [safeStringify(metadata) ?? ''];
   }
 
   return [];

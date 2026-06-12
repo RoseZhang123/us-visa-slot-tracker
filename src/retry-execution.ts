@@ -33,6 +33,12 @@ export default class RetryExecution<TExecutionOutput> implements Execution<TExec
   private buildRetryOptions(): Partial<AttemptOptions<TExecutionOutput>> {
     return merge(this.retryOptions, {
       beforeAttempt: this.beforeAttempt,
+      handleError: (err: any, context: AttemptContext) => {
+        this.logger.debug(`Attempt ${context.attemptNum + 1} failed`, {
+          error: err?.message || String(err),
+          stack: err?.stack,
+        });
+      },
     });
   }
 

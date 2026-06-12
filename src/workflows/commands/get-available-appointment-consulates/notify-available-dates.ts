@@ -3,7 +3,6 @@ import * as dateFns from 'date-fns';
 import * as Eta from 'eta';
 import WorkflowCommand from '@/workflow-command';
 import { GetAvailableAppointmentConsulatesExecutionState } from '@/workflows/execution-states';
-import { SayLanguage } from 'twilio/lib/twiml/VoiceResponse';
 import { AppointmentConsulate, AppointmentDate } from '@/types';
 
 export default class NotifyAvailableDatesWorkflowCommand extends WorkflowCommand<GetAvailableAppointmentConsulatesExecutionState> {
@@ -122,7 +121,7 @@ export default class NotifyAvailableDatesWorkflowCommand extends WorkflowCommand
     const twiml = new buildTwilioClient.twiml.VoiceResponse();
     twiml.say(
       {
-        language: <SayLanguage>visaNotificationMessageLang,
+        language: visaNotificationMessageLang as any,
         loop: 5,
       },
       message

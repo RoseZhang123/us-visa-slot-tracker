@@ -1,6 +1,6 @@
 {
-  "name": "visa-appointment-tracker",
-  "version": "0.1.0",
+  "name": "us-visa-slot-tracker",
+  "version": "0.2.0",
   "main": "./dist/src/index.js",
   "repository": "https://github.com/dhyegocalota/visa-appointment-tracker",
   "author": "Dhyego Calota <dhyegofernando@gmail.com>",
@@ -10,33 +10,38 @@
     "node": ">=18.0.0"
   },
   "scripts": {
+    "setup": "ts-node -r tsconfig-paths/register scripts/setup.ts",
     "serve": "NODE_ENV=development nodemon --watch './' --exec 'ts-node -r tsconfig-paths/register --files ./src/bin/cron.ts' -e ts",
     "start": "pm2-runtime start ./dist/bin/cron.js --env production",
-    "build": "ttsc"
+    "build": "tspc",
+    "postinstall": "ts-patch install -s"
   },
   "devDependencies": {
     "@types/lodash.merge": "^4.6.7",
-    "@types/node-cron": "^3.0.1",
+    "@types/node": "^20.12.7",
+    "@types/node-cron": "^3.0.11",
+    "@types/prompts": "^2.4.9",
     "logform": "^2.4.0",
-    "nodemon": "^2.0.16",
-    "ts-node": "^10.8.1",
-    "tsconfig-paths": "^3.12.0",
-    "ttypescript": "^1.5.13",
-    "typescript": "^4.7.3",
-    "typescript-transform-paths": "^3.3.1"
+    "nodemon": "^3.1.0",
+    "ts-node": "^10.9.2",
+    "ts-patch": "^3.1.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.4.5",
+    "typescript-transform-paths": "^3.4.7"
   },
   "dependencies": {
     "@lifeomic/attempt": "^3.0.3",
-    "date-fns": "^2.28.0",
-    "dotenv": "^16.0.1",
+    "date-fns": "^2.30.0",
+    "dotenv": "^16.4.5",
     "eta": "^1.12.3",
     "lodash.merge": "^4.6.2",
-    "node-cron": "^3.0.1",
-    "pm2": "^5.2.0",
-    "puppeteer": "^12.0.1",
-    "safe-stable-stringify": "^2.3.1",
-    "twilio": "^3.77.2",
-    "uuid": "^8.3.2",
-    "winston": "^3.7.2"
+    "node-cron": "^3.0.3",
+    "pm2": "^5.4.0",
+    "prompts": "^2.4.2",
+    "puppeteer": "^22.10.0",
+    "safe-stable-stringify": "^2.4.3",
+    "twilio": "^5.0.4",
+    "uuid": "^9.0.1",
+    "winston": "^3.13.0"
   }
 }
